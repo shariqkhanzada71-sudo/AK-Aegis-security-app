@@ -1,61 +1,152 @@
-= db.tasbih;
-    localStorage.setItem('ak_tasbih', db.tasbih);
-  });
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AK AEGIS SECURITY - By Anaya Khan</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon.png">
+<meta name="theme-color" content="#0f172a">
+<style>
+  :root {
+    --bg: #0b111e; --card: #151f32; --border: #24324d;
+    --text: #f1f5f9; --muted: #94a3b8; --primary: #2563eb;
+    --danger: #dc2626; --warning: #d97706; --success: #16a34a; --purple: #7c3aed;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; background: #0f172a; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+  .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+  .logo-box { background: linear-gradient(135deg, #ef4444, #991b1b); color: white; font-weight: 800; font-size: 17px; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; border: 1.5px solid #fca5a5; overflow: hidden; }
+  .logo-box img { width: 100%; height: 100%; object-fit: cover; }
+  .brand-info h1 { font-size: 14.5px; font-weight: 700; }
+  .brand-info p { font-size: 11px; color: #38bdf8; }
+  .header-btns { display: flex; gap: 6px; align-items: center; }
+  .inst-btn { background: #16a34a; color: white; border: none; padding: 7px 11px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; }
+  .lock-btn { background: #ef4444; color: white; border: none; padding: 7px 11px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; }
+  .container { padding: 12px; max-width: 480px; margin: auto; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .card-title { font-size: 14.5px; font-weight: 700; color: #38bdf8; }
+  .badge { font-size: 10px; padding: 3px 8px; border-radius: 6px; font-weight: 700; background: #14532d; color: #86efac; }
+  .badge.red { background: #7f1d1d; color: #fca5a5; }
+  .badge.purple { background: #4c1d95; color: #ddd6fe; }
+  p.desc { font-size: 12px; color: var(--muted); line-height: 1.4; margin-bottom: 8px; }
+  label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; margin-top: 8px; }
+  input, textarea { width: 100%; background: #0b111e; border: 1px solid var(--border); color: white; padding: 10px 11px; border-radius: 9px; font-size: 13.5px; outline: none; }
+  input:focus, textarea:focus { border-color: #38bdf8; }
+  textarea { resize: vertical; min-height: 75px; }
+  .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
+  .btn-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .btn { width: 100%; padding: 11px; border: none; border-radius: 9px; font-weight: 700; font-size: 13px; color: white; cursor: pointer; margin-top: 9px; }
+  .btn-grid .btn, .btn-grid-3 .btn { margin-top: 0; padding: 10px 6px; font-size: 12px; }
+  .btn-blue { background: var(--primary); }
+  .btn-green { background: var(--success); }
+  .btn-red { background: var(--danger); }
+  .btn-orange { background: var(--warning); }
+  .btn-purple { background: var(--purple); }
+  .btn-gray { background: #475569; }
+  .timer-display { text-align: center; font-size: 42px; font-weight: 800; color: #f87171; margin: 4px 0; letter-spacing: 2px; }
+  .sos-status { background: #0f291e; border: 1.5px solid #22c55e; padding: 11px; border-radius: 10px; margin-top: 10px; display: none; font-size: 12.5px; line-height: 1.45; }
+  .sos-status.warn { background: #450a0a; border-color: #ef4444; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .chip { background: #2e1065; border: 1px solid #7c3aed; color: #ddd6fe; padding: 4px 10px; border-radius: 14px; font-size: 11.5px; cursor: pointer; font-weight: 600; }
+  .cmd-row { display: flex; gap: 7px; }
+  .cmd-row .btn { width: auto; margin-top: 0; padding: 0 15px; }
+  .dial-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .dial-btn { background: #334155; color: white; text-decoration: none; text-align: center; padding: 10px 0; border-radius: 8px; font-weight: 700; font-size: 14px; }
+  .tasbih-num { text-align: center; font-size: 42px; font-weight: 800; color: #38bdf8; margin: 4px 0; }
+  .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+  .stat-box { background: #0b111e; border: 1px solid var(--border); border-radius: 9px; padding: 10px; text-align: center; }
+  .stat-box h3 { font-size: 19px; color: #4ade80; }
+  .stat-box p { font-size: 11px; color: var(--muted); }
+  .log-box { background: #0b111e; border: 1px solid var(--border); border-radius: 9px; padding: 9px; max-height: 120px; overflow-y: auto; font-size: 11.5px; color: #cbd5e1; line-height: 1.5; }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 4px; z-index: 100; }
+  .nav-item { background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; font-size: 11.5px; font-weight: 600; cursor: pointer; border-radius: 8px; }
+  .nav-item.active { color: #38bdf8; border: 1px solid #38bdf8; background: rgba(56, 189, 248, 0.08); }
+  .nav-icon { font-size: 18px; }
+  .overlay { position: fixed; inset: 0; background: rgba(9, 13, 22, 0.98); z-index: 999; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; }
+  .overlay.show { display: flex; }
+  .pin-input { text-align: center; font-size: 24px; letter-spacing: 8px; max-width: 210px; margin: 14px 0; -webkit-text-security: disc; }
+  .toast { position: fixed; top: 65px; left: 50%; transform: translateX(-50%); background: #1e293b; border: 1px solid #38bdf8; color: white; padding: 9px 16px; border-radius: 20px; font-size: 12.5px; z-index: 1000; display: none; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+  .call-avatar { width: 80px; height: 80px; border-radius: 50%; background: #1e293b; border: 2px solid #38bdf8; display: flex; align-items: center; justify-content: center; font-size: 36px; margin-bottom: 14px; }
+  .call-actions { display: flex; gap: 34px; margin-top: 36px; }
+  .call-btn { width: 62px; height: 62px; border-radius: 50%; border: none; color: white; font-size: 24px; cursor: pointer; }
+</style>
+</head>
+<body>
 
-  document.getElementById('btn-tasbih-rst').addEventListener('click', () => {
-    db.tasbih = 0;
-    document.getElementById('tasbih-num').innerText = 0;
-    localStorage.setItem('ak_tasbih', 0);
-  });
+<div id="toast" class="toast">Notification</div>
 
-  // === ADMIN CONTROLS & LOCK ===
-  document.getElementById('btn-save-url').addEventListener('click', () => {
-    const u = document.getElementById('cfg-support-url').value.trim();
-    if (u) {
-      db.supportUrl = u;
-      localStorage.setItem('ak_support_url', u);
-      toast('✅ Support Link Saved!');
-    }
-  });
+<header>
+  <div class="brand" id="brand-logo-tap">
+    <div class="logo-box" id="logo-container">AK</div>
+    <div class="brand-info">
+      <h1 id="disp-app-name">AK AEGIS SECURITY</h1>
+      <p id="disp-sub-name">By Anaya Khan</p>
+    </div>
+  </div>
+  <div class="header-btns">
+    <button class="inst-btn" id="btn-install">📲 Install</button>
+    <button class="lock-btn" id="btn-lock">🔒</button>
+  </div>
+</header>
 
-  document.getElementById('btn-dl-earnings').addEventListener('click', () => {
-    const rep = `AK AEGIS SECURITY - EARNINGS REPORT
-Creator: Anaya Khan
-Date: ${new Date().toLocaleString()}
-Total Support Clicks: ${db.clicks}
-Estimated Earnings: $${(db.clicks * 0.005).toFixed(3)} USD
-Active Link: ${db.supportUrl}`;
-    const blob = new Blob([rep], { type: 'text/plain' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'AK_AEGIS_Earnings_Report.txt';
-    a.click();
-    toast('⬇ Earnings Report Downloaded!');
-  });
+<div class="container">
 
-  document.getElementById('btn-scan').addEventListener('click', () => {
-    toast('🔍 Scanning...');
-    setTimeout(() => { logEvent('✅ Deep Scan: 0 Threats Found.'); toast('✅ System Clean!'); }, 700);
-  });
+  <!-- PAGE 1: SOS & GUARDIAN -->
+  <div id="page-sos" class="tab-content active">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">⏱ Auto-SOS Timer & GPS</span>
+        <span class="badge" id="timer-badge">READY</span>
+      </div>
+      <div class="timer-display" id="timer-display">30:00</div>
+      <p class="desc" id="gps-text" style="text-align:center">Locating GPS...</p>
+      <div class="btn-grid">
+        <button class="btn btn-blue" id="btn-start-timer">▶ Start Timer</button>
+        <button class="btn btn-orange" id="btn-test-5s">⚡ Test 5s SOS</button>
+      </div>
+      <button class="btn btn-gray" id="btn-stop-timer">⏹ Stop & Reset</button>
+      <button class="btn btn-red" style="font-size:14px; padding:13px;" id="btn-sos-now">🆘 SEND HELP + LOCATION NOW</button>
 
-  document.getElementById('btn-clear-cache').addEventListener('click', () => {
-    if ('caches' in window) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
-    toast('🧹 Cache Cleared!');
-  });
+      <div class="sos-status" id="sos-status-box">
+        <div id="sos-status-msg">Sending alert...</div>
+        <div class="btn-grid-3">
+          <button class="btn btn-blue" id="btn-fb-sms">💬 SMS</button>
+          <button class="btn btn-orange" id="btn-fb-mail">📧 Email</button>
+          <button class="btn btn-green" id="btn-fb-wa">🟢 WhatsApp</button>
+        </div>
+      </div>
+    </div>
 
-  document.getElementById('btn-lock').addEventListener('click', () => {
-    document.getElementById('pin-unlock-in').value = '';
-    document.getElementById('lock-overlay').classList.add('show');
-  });
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🚨 Guardian Details</span>
+        <span class="badge">AUTO-SEND</span>
+      </div>
+      <label>Guardian Email (Automatic SOS Target)</label>
+      <input type="email" id="g-email" placeholder="guardian@gmail.com">
+      <label>Guardian Mobile (With Country Code)</label>
+      <input type="tel" id="g-phone" placeholder="+923001234567">
+      <label>Backup Home Address (If GPS off)</label>
+      <input type="text" id="g-address" placeholder="House / Street / City">
+      <div class="btn-grid">
+        <button class="btn btn-green" id="btn-save-guardian">💾 Save Details</button>
+        <button class="btn btn-blue" id="btn-lock-gps">📍 Lock GPS</button>
+      </div>
+    </div>
+  </div>
 
-  document.getElementById('btn-unlock-submit').addEventListener('click', () => {
-    if (document.getElementById('pin-unlock-in').value === ADMIN_PIN) {
-      document.getElementById('lock-overlay').classList.remove('show');
-      toast('🔓 Unlocked');
-    } else {
-      toast('❌ Wrong PIN (Use 1426)');
-    }
-  });
-</script>
-</body>
-</html>
+  <!-- PAGE 2: TOOLS & MAGIC COMMANDS -->
+  <div id="page-tools" class="tab-content">
+    <div class="card" style="border-color:#8b5cf6;">
+      <div class="card-header">
+        <span class="card-title">✨ Magical Command Box</span>
+        <span class="badge purple">FAST ENGINE</span>
+      </div>
+      <div class="chips">
+        <span class="chip" data-cmd="sos">sos</span>
+        <span class="chip" data-cmd="siren">siren</span>
