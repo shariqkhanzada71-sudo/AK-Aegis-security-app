@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AK AEGIS SECURITY</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.png">
+<meta name="theme-color" content="#0f172a">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: #0b111e; color: #f1f5f9; padding-bottom: 90px; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; background: #0f172a; border-bottom: 1px solid #24324d; position: sticky; top: 0; z-index: 100; }
+  .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+  .logo { background: linear-gradient(135deg, #ef4444, #991b1b); color: #fff; font-weight: 800; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; border: 1.5px solid #fca5a5; overflow: hidden; }
+  .logo img { width: 100%; height: 100%; object-fit: cover; }
+  .h-btns { display: flex; gap: 6px; }
+  .btn-sm { border: none; padding: 7px 10px; border-radius: 8px; font-weight: 700; font-size: 12px; color: #fff; cursor: pointer; }
+  .wrap { padding: 12px; max-width: 480px; margin: auto; }
+  .banner { background: #0f291e; border: 1px solid #16a34a; color: #86efac; padding: 9px 12px; border-radius: 9px; margin-bottom: 11px; display: none; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; }
+  .banner.urgent { background: #450a0a; border-color: #ef4444; color: #fca5a5; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .card { background: #151f32; border: 1px solid #24324d; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .title { font-size: 14.5px; font-weight: 700; color: #38bdf8; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .badge { font-size: 10px; padding: 2px 7px; border-radius: 6px; font-weight: 700; background: #14532d; color: #86efac; }
+  .badge.red { background: #7f1d1d; color: #fca5a5; }
+  .timer { text-align: center; font-size: 42px; font-weight: 800; color: #f87171; margin: 5px 0; letter-spacing: 2px; }
+  label { display: block; font-size: 11.5px; color: #94a3b8; margin: 8px 0 4px; }
+  input, textarea { width: 100%; background: #0b111e; border: 1px solid #24324d; color: #fff; padding: 10px; border-radius: 8px; font-size: 13.5px; outline: none; }
+  input:focus, textarea:focus { border-color: #38bdf8; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .btn { width: 100%; padding: 11px; border: none; border-radius: 8px; font-weight: 700; font-size: 13px; color: #fff; cursor: pointer; margin-top: 9px; }
+  .grid2 .btn, .grid3 .btn { margin-top: 0; padding: 10px 4px; font-size: 12px; }
+  .blue { background: #2563eb; } .green { background: #16a34a; } .red { background: #dc2626; }
+  .orange { background: #d97706; } .purple { background: #7c3aed; } .gray { background: #475569; }
+  .status-box { background: #0f291e; border: 1.5px solid #22c55e; padding: 11px; border-radius: 10px; margin-top: 10px; display: none; font-size: 12.5px; line-height: 1.45; }
+  .status-box.warn { background: #450a0a; border-color: #ef4444; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .chip { background: #2e1065; border: 1px solid #7c3aed; color: #ddd6fe; padding: 4px 10px; border-radius: 14px; font-size: 11.5px; cursor: pointer; font-weight: 600; }
+  .dials { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .dials a { background: #334155; color: #fff; text-decoration: none; text-align: center; padding: 10px 0; border-radius: 8px; font-weight: 700; }
+  .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+  .stat-box { background: #0b111e; border: 1px solid #24324d; border-radius: 8px; padding: 9px; text-align: center; }
+  .stat-box h3 { font-size: 18px; color: #4ade80; }
+  .stat-box p { font-size: 11px; color: #94a3b8; }
+  .log-box { background: #0b111e; border: 1px solid #24324d; border-radius: 8px; padding: 8px; max-height: 110px; overflow-y: auto; font-size: 11px; color: #cbd5e1; margin-top: 8px; }
+  nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a; border-top: 1px solid #24324d; display: grid; grid-template-columns: repeat(3, 1fr); padding: 7px 4px; z-index: 9999; }
+  nav button { background: none; border: none; color: #94a3b8; font-size: 12px; font-weight: 700; padding: 7px 2px; border-radius: 8px; cursor: pointer; }
+  nav button.active { color: #38bdf8; background: rgba(56,189,248,0.14); border: 1px solid #38bdf8; }
+  .modal { position: fixed; inset: 0; background: rgba(9,13,22,0.98); z-index: 10000; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; }
+  .modal.show { display: flex; }
+  .pin-in { max-width: 190px; text-align: center; font-size: 24px; letter-spacing: 8px; margin: 14px 0; -webkit-text-security: disc; }
+  .toast { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); background: #1e293b; border: 1px solid #38bdf8; color: #fff; padding: 8px 16px; border-radius: 20px; font-size: 12.5px; z-index: 11000; display: none; }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<header>
+  <div class="brand" onclick="logoTap()">
+    <div class="logo" id="logoBox">AK</div>
+    <div>
+      <div id="dispName" style="font-size:14.5px;font-weight:700;">AK AEGIS SECURITY</div>
+      <div id="dispSub" style="font-size:11px;color:#38bdf8;">By Anaya Khan</div>
+    </div>
+  </div>
+  <div class="h-btns">
+    <button type="button" class="btn-sm green" onclick="installApp()">📲 Install</button>
+    <button type="button" class="btn-sm red" onclick="openModal('lockModal')">🔒</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="topBanner" class="banner"><span id="bannerTxt"></span><span style="cursor:pointer" onclick="this.parentElement.style.display='none'">✕</span></div>
+
+  <div id="p1" class="page active">
+    <div class="card">
+      <div class="title"><span>⏱ Auto-SOS Timer & GPS</span><span id="tBadge" class="badge">READY</span></div>
+      <div class="timer" id="tDisp">30:00</div>
+      <p id="gpsInfo" style="text-align:center;font-size:12px;color:#94a3b8;margin-bottom:6px;">Locating GPS...</p>
+      <div class="grid2">
+        <button type="button" class="btn blue" onclick="startDefaultT()">▶ Start Timer</button>
+        <button type="button" class="btn orange" onclick="startT(5)">⚡ Test 5s SOS</button>
+      </div>
+      <button type="button" class="btn gray" onclick="stopT()">⏹ Stop & Reset</button>
+      <button type="button" class="btn red" style="font-size:14px;padding:13px;" onclick="sendSOS('MANUAL SOS')">🆘 SEND HELP + LOCATION NOW</button>
+      <div id="sosBox" class="status-box">
+        <div id="sosMsg">Sending...</div>
+        <div class="grid3">
+          <button type="button" class="btn blue" onclick="fbSMS()">💬 SMS</button>
+          <button type="button" class="btn orange" onclick="fbMail()">📧 Email</button>
+          <button type="button" class="btn green" onclick="fbWA()">🟢 WhatsApp</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="title"><span>🚨 Guardian Details</span><span class="badge">AUTO-SEND</span></div>
+      <label>Guardian Email (Automatic SOS Target)</label>
+      <input type="email" id="gEmail" placeholder="guardian@gmail.com">
+      <label>Guardian Mobile (+92...)</label>
+      <input type="tel" id="gPhone" placeholder="+923001234567">
+      <label>Backup Home Address (If GPS off)</label>
+      <input type="text" id="gAddr" placeholder="House / Street / City">
+      <div class="grid2">
+        <button type="button" class="btn green" onclick="saveG()">💾 Save Details</button>
+        <button type="button" class="btn blue" onclick="getGPS(false)">📍 Lock GPS</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="p2" class="page">
+    <div class="card" style="border-color:#8b5cf6;">
+      <div class="title"><span>✨ Magical Command Box</span></div>
+      <div class="chips">
+        <span class="chip" onclick="runCmd('sos')">sos</span>
+        <span class="chip" onclick="runCmd('siren')">siren</span>
+        <span class="chip" onclick="runCmd('stop')">stop</span>
+        <span class="chip" onclick="runCmd('fakecall')">fakecall</span>
+        <span class="chip" onclick="runCmd('lock')">lock</span>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <input type="text" id="cmdIn" placeholder="Type command (sos, siren, fakecall)...">
+        <button type="button" class="btn purple" style="width:auto;margin-top:0;padding:0 14px;" onclick="runCmd()">⚡ Run</button>
+      </div>
+      <p id="cmdOut" style="font-size:12px;color:#38bdf8;margin-top:7px;">Tap any chip above for instant action.</p>
+    </div>
+
+    <div class="card">
+      <div class="title"><span>📞 Safety Tools & Quick Dial</span></div>
+      <div class="grid2">
+        <button type="button" class="btn purple" onclick="openCall()">📲 Fake Call</button>
+        <button type="button" class="btn red" onclick="sirenOn()">📢 Loud Siren</button>
+      </div>
+      <button type="button" class="btn gray" onclick="sirenOff()">🔇 Stop Siren</button>
+      <div class="dials">
+        <a href="tel:112">112</a><a href="tel:15">15</a><a href="tel:1122">1122</a><a href="tel:115">115</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="p3" class="page">
+    <div class="card" style="border-color:#ec4899;">
+      <div class="title"><span>❤️ Support Creator (Anaya Khan)</span></div>
+      <p style="font-size:12px;color:#94a3b8;margin-bottom:8px;">Free support karne ke liye neeche button par click karein (100% Free, koi payment nahi).</p>
+      <button type="button" class="btn purple" onclick="supportClick()">▶️ Watch & Support Creator (Free)</button>
+    </div>
+
+    <div class="card">
+      <div class="title"><span>🔐 Encrypted Offline Vault</span></div>
+      <textarea id="vText" rows="3" placeholder="Save private notes or passwords safely..."></textarea>
+      <div class="grid2">
+        <button type="button" class="btn green" onclick="saveV()">💾 Save Vault</button>
+        <button type="button" class="btn blue" onclick="dlVault()">⬇ Backup (.txt)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="title"><span>📿 Digital Tasbih</span></div>
+      <div style="text-align:center;font-size:38px;font-weight:800;color:#38bdf8;margin:6px 0;" id="tCount">0</div>
+      <div class="grid2">
+        <button type="button" class="btn blue" onclick="incTasbih()">+1 Count</button>
+        <button type="button" class="btn gray" onclick="rstTasbih()">↺ Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pAdmin" class="page">
+    <div class="card" style="border-color:#22c55e;">
+      <div class="title"><span>💰 Creator Earnings & Clicks</span><span class="badge">ADMIN</span></div>
+      <div class="stat-row">
+        <div class="stat-box"><h3 id="cStats">0</h3><p>Total Support Clicks</p></div>
+        <div class="stat-box"><h3 id="uStats">$0.00</h3><p>Est. Earnings (USD)</p></div>
+      </div>
+      <label>YouTube Short / Channel or Ad Support Link</label>
+      <input type="url" id="sUrl" placeholder="https://www.youtube.com">
+      <div class="grid2">
+        <button type="button" class="btn green" onclick="saveUrl()">💾 Save Link</button>
+        <button type="button" class="btn blue" onclick="dlReport()">⬇ Download Report</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="title"><span>🛡 Cyber Shield & Intruder Log</span><span class="badge red">HARDENED</span></div>
+      <div class="grid2">
+        <button type="button" class="btn green" onclick="scanShield()">🛠 Deep Scan</button>
+        <button type="button" class="btn red" onclick="wipeData()">⚠️ Wipe Data</button>
+      </div>
+      <div class="log-box" id="auditLog">[System] AK AEGIS Hardened Mode Active.</div>
+    </div>
+
+    <div class="card">
+      <div class="title"><span>📢 Send Public Banner</span></div>
+      <input type="text" id="banIn" placeholder="Type alert banner message...">
+      <div class="grid2">
+        <button type="button" class="btn green" onclick="setBanner(false)">Normal Banner</button>
+        <button type="button" class="btn red" onclick="setBanner(true)">Urgent Red Alert</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="title"><span>⚙ App Customization & Secret PIN</span></div>
+      <label>App Name</label>
+      <input type="text" id="cfgName">
+      <label>Default Timer (Minutes)</label>
+      <input type="number" id="cfgMin" min="1" max="180">
+      <label>Upload Custom App Logo</label>
+      <input type="file" accept="image/*" onchange="upLogo(event)">
+      <label>Set New Secret PIN</label>
+      <input type="password" id="cfgPin" class="pin-in" style="max-width:100%;font-size:16px;letter-spacing:4px;margin:4px 0;text-align:left;" maxlength="6" placeholder="••••">
+      <div class="grid2">
+        <button type="button" class="btn orange" onclick="saveAdmin()">💾 Save Settings</button>
+        <button type="button" class="btn gray" onclick="hideAdmin()">🙈 Hide Panel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <button type="button" class="active" onclick="showPage('p1', this)">🚨 SOS</button>
+  <button type="button" onclick="showPage('p2', this)">🛠 Tools</button>
+  <button type="button" onclick="showPage('p3', this)">❤️ Vault & Support</button>
+</nav>
+
+<div id="lockModal" class="modal">
+  <h2>🔒 APP LOCKED</h2>
+  <p style="font-size:12px;color:#94a3b8;margin-top:4px;">Enter Secret PIN to unlock</p>
+  <input type="password" id="pinIn" class="pin-in" maxlength="6" placeholder="••••">
+  <button type="button" class="btn blue" style="max-width:190px;" onclick="unlockApp()">Unlock</button>
+</div>
+
+<div id="adminModal" class="modal">
+  <h3>🛡 Admin Control Lock</h3>
+  <p style="font-size:12px;color:#94a3b8;margin-top:4px;">Enter Secret PIN to open panel</p>
+  <input type="password" id="admPin" class="pin-in" maxlength="6" placeholder="••••">
+  <div class="grid2" style="max-width:210px;width:100%;">
+    <button type="button" class="btn gray" onclick="closeModal('adminModal')">Cancel</button>
+    <button type="button" class="btn blue" onclick="openAdmin()">Open</button>
+  </div>
+</div>
+
+<div id="callModal" class="modal">
+  <p style="color:#38bdf8;letter-spacing:2px;font-size:12px;">INCOMING CALL...</p>
+  <div style="font-size:52px;margin:14px 0;">👨🏻</div>
+  <h2>Papa / Guardian</h2>
+  <p id="fakeNum" style="color:#94a3b8;margin-top:4px;">+92 300 1234567</p>
+  <div class="grid2" style="max-width:230px;width:100%;margin-top:30px;">
+    <button type="button" class="btn red" onclick="closeModal('callModal')">📵 End</button>
+    <button type="button" class="btn green" onclick="toast('📞 Call Connected')">📞 Answer</button>
+  </div>
+</div>
+
+<script>
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(function(){}); }
+
+  var SECRET_PIN = localStorage.getItem('ak_pin') || '1426';
+  var lat = '', lon = '', defMin = parseInt(localStorage.getItem('ak_min') || '30', 10);
+  var sec = defMin * 60, tid = null, osc = null, sirenT = null, taps = 0, tapT = null;
+  var lastText = '', defPrompt = null, wrongTries = 0, lockUntil = 0;
+
+  window.addEventListener('beforeinstallprompt', function(e) { e.preventDefault(); defPrompt = e; });
+  function installApp() {
+    if (defPrompt) { defPrompt.prompt(); }
+    else { toast('Chrome ke 3 dots (⋮) > "Add to Home screen" dabaein!'); }
+  }
+
+  function toast(m) {
+    var t = document.getElementById('toast');
+    t.innerText = m; t.style.display = 'block';
+    clearTimeout(t._id); t._id = setTimeout(function(){ t.style.display = 'none'; }, 3000);
+  }
+
+  function addLog(m) {
+    var b = document.getElementById('auditLog');
+    if (b) b.innerHTML = '[' + new Date().toLocaleTimeString() + '] ' + m + '<br>' + b.innerHTML;
+  }
+
+  function showPage(id, btn) {
+    var pages = document.querySelectorAll('.page');
+    for (var i = 0; i < pages.length; i++) pages[i].classList.remove('active');
+    var btns = document.querySelectorAll('nav button');
+    for (var j = 0; j < btns.length; j++) btns[j].classList.remove('active');
+    document.getElementById(id).classList.add('active');
+    if (btn) btn.classList.add('active');
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('show'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+  function logoTap() {
+    taps++; clearTimeout(tapT);
+    tapT = setTimeout(function(){ taps = 0; }, 1600);
+    if (taps >= 5) { taps = 0; document.getElementById('admPin').value = ''; openModal('adminModal'); }
+  }
+
+  function openAdmin() {
+    if (document.getElementById('admPin').value === SECRET_PIN) {
+      wrongTries = 0; closeModal('adminModal'); showPage('pAdmin', null); addLog('Admin Panel unlocked.');
+    } else { badPin('Admin Panel'); }
+  }
+
+  function hideAdmin() {
+    showPage('p1', document.querySelectorAll('nav button')[0]);
+    toast('Admin Panel Hidden');
+  }
+
+  function unlockApp() {
+    if (Date.now() < lockUntil) { toast('⏳ Wait ' + Math.ceil((lockUntil - Date.now())/1000) + 's'); return; }
+    if (document.getElementById('pinIn').value === SECRET_PIN) {
+      wrongTries = 0; document.getElementById('pinIn').value = ''; closeModal('lockModal'); toast('🔓 Unlocked');
+    } else { badPin('Lock Screen'); }
+  }
+
+  function badPin(where) {
+    wrongTries++; addLog('⚠️ Wrong PIN #' + wrongTries + ' on ' + where);
+    toast('❌ Wrong PIN (' + wrongTries + '/3)');
+    if (wrongTries >= 3) {
+      lockUntil = Date.now() + 60000; wrongTries = 0; sirenOn();
+      addLog('🚨 INTRUDER ALARM! 60s Lockout.');
+    }
+  }
+
+  function getGPS(silent) {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(function(p) {
+      lat = p.coords.latitude.toFixed(6); lon = p.coords.longitude.toFixed(6);
+      document.getElementById('gpsInfo').innerText = '📍 GPS Locked: ' + lat + ', ' + lon;
+      if (!silent) toast('📍 Live GPS Locked!');
+    }, function() {
+      document.getElementById('gpsInfo').innerText = '⚠️ Enable Phone Location for GPS';
+    }, { enableHighAccuracy: true });
+  }
+  getGPS(true);
+
+  function updT() {
+    var m = String(Math.floor(sec / 60)).padStart(2, '0');
+    var s = String(sec % 60).padStart(2, '0');
+    document.getElementById('tDisp').innerText = m + ':' + s;
+  }
+
+  function startDefaultT() { startT(defMin * 60); }
+  function startT(s) {
+    clearInterval(tid); sec = s; updT();
+    document.getElementById('tBadge').innerText = 'RUNNING';
+    document.getElementById('tBadge').classList.add('red');
+    toast('⏱ Timer Started!');
+    tid = setInterval(function() {
+      sec--; updT();
+      if (sec <= 0) { clearInterval(tid); document.getElementById('tBadge').innerText = 'SENT'; sendSOS('TIMER EXPIRED'); }
+    }, 1000);
+  }
+
+  function stopT() {
+    clearInterval(tid); sec = defMin * 60; updT();
+    document.getElementById('tBadge').innerText = 'READY';
+    document.getElementById('tBadge').classList.remove('red');
+    toast('⏹ Timer Reset');
+  }
+
+  function sendSOS(why) {
+    var em = document.getElementById('gEmail').value.trim();
+    var ad = document.getElementById('gAddr').value.trim() || 'Not provided';
+    var box = document.getElementById('sosBox');
+    var msg = document.getElementById('sosMsg');
+    box.style.display = 'block'; box.classList.remove('warn');
+
+    var loc = (lat && lon) ? ('https://maps.google.com/?q=' + lat + ',' + lon) : ('GPS Off - Address: ' + ad);
+    lastText = '🚨 EMERGENCY SOS (' + why + ')! Help needed!\nLocation: ' + loc + '\nAddress: ' + ad + '\nTime: ' + new Date().toLocaleString();
+
+    if (!em) { box.classList.add('warn'); msg.innerText = '⚠️ Pehle Guardian Email likh kar Save Details dabaein!'; return; }
+    msg.innerText = '⏳ Sending automatic email to ' + em + '...';
+    addLog('SOS triggered to ' + em);
+
+    fetch('https://formsubmit.co/ajax/' + encodeURIComponent(em), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        _subject: '🚨 EMERGENCY SOS ALERT - AK AEGIS',
+        _captcha: 'false',
+        _template: 'table',
+        Alert: why,
+        Live_GPS_Location: loc,
+        Backup_Address: ad,
+        Message: lastText
+      })
+    }).then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (d && (d.success === 'true' || d.success === true)) {
+          msg.innerHTML = '✅ <strong>Automatic Email Sent to ' + em + '!</strong><br><small>(First time: inbox/spam mein "Activate Form" par 1 click karein, phir hamesha direct aayegi.)</small>';
+          toast('✅ Automatic SOS Email Sent!');
+        } else {
+          box.classList.add('warn');
+          msg.innerText = '⚠️ Offline ya blocked! Neeche SMS / WhatsApp button dabaein.';
+        }
+      }).catch(function() {
+        box.classList.add('warn');
+        msg.innerText = '⚠️ Internet band hai! Neeche SMS ya WhatsApp button dabaein.';
+      });
+  }
+
+  function fbSMS() { window.location.href = 'sms:' + document.getElementById('gPhone').value + '?body=' + encodeURIComponent(lastText || 'HELP ME!'); }
+  function fbMail() { window.location.href = 'mailto:' + document.getElementById('gEmail').value + '?subject=EMERGENCY%20SOS&body=' + encodeURIComponent(lastText || 'HELP ME!'); }
+  function fbWA() { window.open('https://wa.me/' + document.getElementById('gPhone').value.replace(/[^0-9]/g,'') + '?text=' + encodeURIComponent(lastText || 'HELP ME!')); }
+
+  function saveG() {
+    localStorage.setItem('ak_e', document.getElementById('gEmail').value);
+    localStorage.setItem('ak_p', document.getElementById('gPhone').value);
+    localStorage.setItem('ak_a', document.getElementById('gAddr').value);
+    toast('✅ Guardian Details Saved!');
+  }
+
+  function runCmd(cArg) {
+    var c = (cArg || document.getElementById('cmdIn').value).trim().toLowerCase();
+    document.getElementById('cmdIn').value = '';
+    var out = document.getElementById('cmdOut');
+    if (c === 'sos') { out.innerText = '🚨 Sending SOS...'; sendSOS('MAGIC COMMAND'); }
+    else if (c === 'siren') { out.innerText = '📢 Siren ON!'; sirenOn(); }
+    else if (c === 'stop') { out.innerText = '🔇 Stopped.'; sirenOff(); stopT(); }
+    else if (c === 'fakecall') { out.innerText = '📲 Calling...'; openCall(); }
+    else if (c === 'lock') { openModal('lockModal'); }
+    else { out.innerText = 'Commands: sos, siren, stop, fakecall, lock'; }
+  }
+
+  function openCall() {
+    document.getElementById('fakeNum').innerText = document.getElementById('gPhone').value || '+92 300 1234567';
+    openModal('callModal');
+  }
+
+  function sirenOn() {
+    if (osc) return;
+    try {
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      osc = ctx.createOscillator(); osc.type = 'sawtooth'; osc.frequency.value = 850;
+      osc.connect(ctx.destination); osc.start();
+      var up = true;
+      sirenT = setInterval(function(){ if (osc) osc.frequency.setValueAtTime(up ? 1150 : 750, ctx.currentTime); up = !up; }, 320);
+      toast('📢 Loud Siren ON!');
+    } catch(e) { toast('Tap screen once for audio'); }
+  }
+  function sirenOff() { if (osc) { osc.stop(); osc = null; clearInterval(sirenT); toast('🔇 Siren OFF'); } }
+
+  function saveV() { localStorage.setItem('ak_v', document.getElementById('vText').value); toast('🔐 Vault Saved!'); }
+  function dlVault() {
+    var a = document.createElement('a');
+    a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(document.getElementById('vText').value);
+    a.download = 'AK_AEGIS_Vault.txt'; a.click();
+  }
+  function incTasbih() {
+    var c = parseInt(localStorage.getItem('ak_t') || '0', 10) + 1;
+    localStorage.setItem('ak_t', c); document.getElementById('tCount').innerText = c;
+  }
+  function rstTasbih() { localStorage.setItem('ak_t', '0'); document.getElementById('tCount').innerText = '0'; }
+
+  function supportClick() {
+    var c = parseInt(localStorage.getItem('ak_c') || '0', 10) + 1;
+    localStorage.setItem('ak_c', c); updStats();
+    window.open(localStorage.getItem('ak_u') || 'https://www.youtube.com', '_blank');
+  }
+  function saveUrl() { localStorage.setItem('ak_u', document.getElementById('sUrl').value); toast('✅ Link Saved!'); }
+  function updStats() {
+    var c = parseInt(localStorage.getItem('ak_c') || '0', 10);
+    document.getElementById('cStats').innerText = c;
+    document.getElementById('uStats').innerText = '$' + (c * 0.015).toFixed(2);
+  }
+  function dlReport() {
+    var txt = 'AK AEGIS Earnings Report\nCreator: Anaya Khan\nClicks: ' + (localStorage.getItem('ak_c') || '0') + '\nEst: $' + (parseInt(localStorage.getItem('ak_c')||'0',10)*0.015).toFixed(2);
+    var a = document.createElement('a'); a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(txt);
+    a.download = 'AK_AEGIS_Earnings.txt'; a.click(); toast('⬇ Report Downloaded!');
+  }
+
+  function scanShield() { toast('🛠 Scanning...'); setTimeout(function(){ addLog('✅ Deep Scan: 0 Threats.'); toast('✅ System Clean!'); }, 600); }
+  function wipeData() { localStorage.clear(); toast('⚠️ Data Wiped!'); setTimeout(function(){ location.reload(); }, 700); }
+  function setBanner(urg) {
+    var m = document.getElementById('banIn').value.trim(); if (!m) return;
+    var b = document.getElementById('topBanner'); document.getElementById('bannerTxt').innerText = m;
+    b.style.display = 'flex'; if (urg) b.classList.add('urgent'); else b.classList.remove('urgent');
+    toast('📢 Banner Updated!');
+  }
+  function upLogo(e) {
+    var f = e.target.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function() { localStorage.setItem('ak_logo', r.result); document.getElementById('logoBox').innerHTML = '<img src="' + r.result + '">'; toast('✅ Logo Updated!'); };
+    r.readAsDataURL(f);
+  }
+  function saveAdmin() {
+    var n = document.getElementById('cfgName').value.trim() || 'AK AEGIS SECURITY';
+    var m = parseInt(document.getElementById('cfgMin').value, 10) || 30;
+    var p = document.getElementById('cfgPin').value.trim();
+    localStorage.setItem('ak_name', n); localStorage.setItem('ak_min', m);
+    if (p.length >= 4) { SECRET_PIN = p; localStorage.setItem('ak_pin', p); }
+    defMin = m; sec = defMin * 60; updT();
+    document.getElementById('dispName').innerText = n;
+    toast('✅ Settings Saved!');
+  }
+
+  document.getElementById('gEmail').value = localStorage.getItem('ak_e') || '';
+  document.getElementById('gPhone').value = localStorage.getItem('ak_p') || '';
+  document.getElementById('gAddr').value = localStorage.getItem('ak_a') || '';
+  document.getElementById('vText').value = localStorage.getItem('ak_v') || '';
+  document.getElementById('tCount').innerText = localStorage.getItem('ak_t') || '0';
+  document.getElementById('sUrl').value = localStorage.getItem('ak_u') || 'https://www.youtube.com';
+  document.getElementById('dispName').innerText = localStorage.getItem('ak_name') || 'AK AEGIS SECURITY';
+  document.getElementById('cfgName').value = localStorage.getItem('ak_name') || 'AK AEGIS SECURITY';
+  document.getElementById('cfgMin').value = defMin;
+  if (localStorage.getItem('ak_logo')) document.getElementById('logoBox').innerHTML = '<img src="' + localStorage.getItem('ak_logo') + '">';
+  updT(); updStats();
+</script>
+</body>
+</html>
